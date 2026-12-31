@@ -1,0 +1,329 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b2b">
+<title>APEXIE Football Intelligence Simulator V5.1</title>
+<style>
+:root{--bg:#101b2b;--panel:#19283b;--gold:#e8b84d;--white:#f3f5f8;--muted:#aab7c7;--line:#30435a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+header{padding:22px 16px;background:#0b1421;border-bottom:2px solid var(--gold)}
+header h1{font-size:23px;margin:0;color:var(--gold)}
+header p{font-size:12px;color:var(--muted);margin:7px 0 0}
+main{max-width:900px;margin:auto;padding:15px}
+.panel{background:var(--panel);padding:16px;margin-bottom:15px;border-radius:12px;border:1px solid var(--line)}
+h2{font-size:17px;color:var(--gold);margin:0 0 13px}
+h3{font-size:14px;color:var(--gold)}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:7px;background:#101b2b;color:white;font-size:14px}
+textarea{min-height:75px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{width:100%;padding:14px;border:0;border-radius:8px;background:var(--gold);color:#111;font-size:15px;font-weight:bold;cursor:pointer}
+button.secondary{background:#30435a;color:white;margin-top:8px}
+.result{padding:12px;background:#101b2b;border-radius:8px;margin:9px 0;line-height:1.6;font-size:13px}
+.metric{font-size:21px;color:var(--gold);font-weight:bold}
+.small{font-size:11px;color:var(--muted)}
+.tag{display:inline-block;padding:5px 8px;border:1px solid var(--line);border-radius:5px;font-size:11px;margin:3px}
+footer{text-align:center;padding:20px;color:var(--muted);font-size:11px}
+.hidden{display:none}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>APEXIE FOOTBALL INTELLIGENCE</h1>
+<p>Football Intelligence Simulator | Version 5.1</p>
+</header>
+
+<main>
+
+<section class="panel">
+<h2>MATCH CENTRE</h2>
+<label for="match">Match identification</label>
+<input id="match" placeholder="Please enter the match you want to analyse." autocomplete="off">
+<p class="small">Enter the home and away teams, separated by vs.</p>
+<button onclick="prepareMatch()">START MATCH ANALYSIS</button>
+<div id="matchStatus" class="result">Awaiting match selection.</div>
+</section>
+
+<section class="panel">
+<h2>1. MATCH INFORMATION</h2>
+<div class="grid">
+<div><label>Competition</label><input id="competition" placeholder="League / Cup"></div>
+<div><label>Match date</label><input id="date" type="date"></div>
+<div><label>Home team</label><input id="home" placeholder="Home team"></div>
+<div><label>Away team</label><input id="away" placeholder="Away team"></div>
+<div><label>Venue</label><input id="venue" placeholder="Stadium"></div>
+<div><label>Stadium capacity</label><input id="capacity" type="number" min="0"></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>2. ELO RATINGS</h2>
+<div class="grid">
+<div><label>Home Elo</label><input id="eloH" type="number" value="1500"></div>
+<div><label>Away Elo</label><input id="eloA" type="number" value="1500"></div>
+<div><label>Home advantage (Elo points)</label><input id="eloAdv" type="number" value="65"></div>
+<div><label>Elo rating source/date</label><input id="eloSource" placeholder="Source and date"></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>3. PERFORMANCE STATISTICS</h2>
+<p class="small">Enter relevant venue-specific averages. Use the same sample period where possible.</p>
+<div class="grid">
+<div><label>Home goals scored average</label><input id="gh" type="number" step=".01"></div>
+<div><label>Away goals scored average</label><input id="ga" type="number" step=".01"></div>
+<div><label>Home goals conceded average</label><input id="gch" type="number" step=".01"></div>
+<div><label>Away goals conceded average</label><input id="gca" type="number" step=".01"></div>
+<div><label>Home shots average</label><input id="sh" type="number" step=".01"></div>
+<div><label>Away shots average</label><input id="sa" type="number" step=".01"></div>
+<div><label>Home shots conceded</label><input id="sch" type="number" step=".01"></div>
+<div><label>Away shots conceded</label><input id="sca" type="number" step=".01"></div>
+<div><label>Home SOT average</label><input id="soth" type="number" step=".01"></div>
+<div><label>Away SOT average</label><input id="sota" type="number" step=".01"></div>
+<div><label>Home corners average</label><input id="ch" type="number" step=".01"></div>
+<div><label>Away corners average</label><input id="ca" type="number" step=".01"></div>
+<div><label>Home fouls committed</label><input id="fh" type="number" step=".01"></div>
+<div><label>Away fouls committed</label><input id="fa" type="number" step=".01"></div>
+<div><label>Home possession %</label><input id="ph" type="number" step=".1"></div>
+<div><label>Away possession %</label><input id="pa" type="number" step=".1"></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>4. LEAGUE TABLE AND MOTIVATION</h2>
+<div class="grid">
+<div><label>Home league position</label><input id="posH" type="number"></div>
+<div><label>Away league position</label><input id="posA" type="number"></div>
+<div><label>Home points</label><input id="ptsH" type="number"></div>
+<div><label>Away points</label><input id="ptsA" type="number"></div>
+<div><label>Home points gap above</label><input id="aboveH" type="number"></div>
+<div><label>Away points gap above</label><input id="aboveA" type="number"></div>
+<div><label>Home points gap below</label><input id="belowH" type="number"></div>
+<div><label>Away points gap below</label><input id="belowA" type="number"></div>
+</div>
+<label>Home team motivation and league objectives</label>
+<textarea id="motH" placeholder="Title race, survival, European qualification, etc."></textarea>
+<label>Away team motivation and league objectives</label>
+<textarea id="motA"></textarea>
+</section>
+
+<section class="panel">
+<h2>5. TACTICS, PSYCHOLOGY AND FIXTURE PRIORITY</h2>
+<label>Home team tactics and playing style</label>
+<textarea id="tacH"></textarea>
+<label>Away team tactics and playing style</label>
+<textarea id="tacA"></textarea>
+<label>Home player psychology, injuries and suspensions</label>
+<textarea id="psyH"></textarea>
+<label>Away player psychology, injuries and suspensions</label>
+<textarea id="psyA"></textarea>
+<label>Home next fixture and rotation considerations</label>
+<textarea id="nextH"></textarea>
+<label>Away next fixture and rotation considerations</label>
+<textarea id="nextA"></textarea>
+<label>Referee profile and disciplinary tendencies</label>
+<textarea id="referee"></textarea>
+</section>
+
+<section class="panel">
+<h2>6. HEAD-TO-HEAD AND VENUE</h2>
+<label>Recent head-to-head results and trends</label>
+<textarea id="h2h"></textarea>
+<label>Home supporters intensity and expected attendance</label>
+<textarea id="support"></textarea>
+<label>Recent team form and relevant performance observations</label>
+<textarea id="form"></textarea>
+</section>
+
+<section class="panel">
+<h2>7. DATA QUALITY</h2>
+<label>Sources of statistics</label>
+<textarea id="sources" placeholder="Enter sources, dates, sample sizes and competition."></textarea>
+<label>Additional verified information</label>
+<textarea id="additional"></textarea>
+<p class="small">Missing information must remain unavailable rather than being invented. Clearly distinguish verified statistics, estimates and assumptions.</p>
+</section>
+
+<section class="panel">
+<h2>8. RUN THE ANALYSIS</h2>
+<button onclick="analyse()">CALCULATE MATCH ANALYSIS</button>
+<button class="secondary" onclick="window.print()">PRINT / SAVE REPORT</button>
+<button class="secondary" onclick="resetAnalysis()">RESET ANALYSIS</button>
+</section>
+
+<section id="report" class="hidden">
+<div class="panel">
+<h2>APEXIE V5.1 ANALYSIS REPORT</h2>
+<div id="output"></div>
+</div>
+</section>
+
+</main>
+
+<footer>
+APEXIE Football Intelligence Simulator V5.1<br>
+Football analysis and statistical modelling. Not a betting recommendation.
+</footer>
+
+<script>
+function val(id){
+ const x=document.getElementById(id).value;
+ return x===""?null:Number(x);
+}
+function txt(id){
+ return document.getElementById(id).value.trim()||"Not supplied";
+}
+function show(id,value){
+ document.getElementById(id).innerHTML=value;
+}
+function prepareMatch(){
+ const m=document.getElementById("match").value.trim();
+ if(!m){alert("Please enter a match.");return;}
+ show("matchStatus","Selected fixture: <b>"+safe(m)+"</b><br>Complete the match information and statistics below.");
+ const parts=m.split(/\s+vs\.?\s+/i);
+ if(parts.length===2){
+ document.getElementById("home").value=parts[0];
+ document.getElementById("away").value=parts[1];
+ }
+}
+function safe(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function poisson(k,lambda){
+ let p=Math.exp(-lambda);
+ for(let i=1;i<=k;i++)p*=lambda/i;
+ return p;
+}
+function goalModel(h,a){
+ let home=0,draw=0,away=0,over25=0,btts=0;
+ for(let i=0;i<=10;i++){
+ for(let j=0;j<=10;j++){
+ const p=poisson(i,h)*poisson(j,a);
+ if(i>j)home+=p;
+ else if(i===j)draw+=p;
+ else away+=p;
+ if(i+j>=3)over25+=p;
+ if(i>0&&j>0)btts+=p;
+ }}
+ return {home,draw,away,over25,btts};
+}
+function pct(x){return (x*100).toFixed(1)+"%";}
+function num(x){return x===null?"Unavailable":x.toFixed(2);}
+function line(name,value){
+ return '<div class="result"><b>'+name+'</b><br>'+value+'</div>';
+}
+function analyse(){
+ const home=txt("home"),away=txt("away");
+ if(home==="Not supplied"||away==="Not supplied"){
+ alert("Please enter both teams in Match Information.");return;
+ }
+ let out="";
+ out+=line("Fixture",safe(home)+" vs "+safe(away));
+ out+=line("Competition and date",safe(txt("competition"))+" | "+safe(txt("date")));
+ out+=line("Venue",safe(txt("venue"))+" | Capacity: "+safe(txt("capacity")));
+
+ const eh=val("eloH"),ea=val("eloA"),adv=val("eloAdv");
+ if(eh!==null&&ea!==null&&adv!==null){
+ const d=eh+adv-ea;
+ const ph=1/(1+Math.pow(10,-d/400));
+ out+=line("Elo assessment",
+ "Home adjusted Elo: "+(eh+adv).toFixed(1)+
+ "<br>Away Elo: "+ea.toFixed(1)+
+ "<br>Home win-equivalent probability: "+pct(ph)+
+ "<br>Away win-equivalent probability: "+pct(1-ph)+
+ "<br><span class='small'>This is a two-outcome Elo comparison, not a full home/draw/away match probability.</span>");
+ }
+
+ const gh=val("gh"),ga=val("ga"),gch=val("gch"),gca=val("gca");
+ let lh=null,la=null;
+ if([gh,ga,gch,gca].every(x=>x!==null)){
+ lh=(gh+gca)/2;
+ la=(ga+gch)/2;
+ const r=goalModel(lh,la);
+ out+=line("Expected goals",
+ home+": "+num(lh)+" | "+away+": "+num(la));
+ out+=line("Goal outcome distribution",
+ "Home win: "+pct(r.home)+"<br>Draw: "+pct(r.draw)+
+ "<br>Away win: "+pct(r.away)+
+ "<br>Over 2.5 goals: "+pct(r.over25)+
+ "<br>Both teams score: "+pct(r.btts));
+ out+=line("Goal handicap scenarios",
+ home+" +1: "+pct(1-r.away)+
+ "<br>"+away+" +1: "+pct(1-r.home)+
+ "<br><span class='small'>These are inclusive handicap outcome probabilities derived from the independent Poisson model.</span>");
+ }else{
+ out+=line("Goal model","Unavailable: enter all four goals-scored and goals-conceded averages.");
+ }
+
+ function projection(title,a,b){
+ if(a===null||b===null)return line(title,"Insufficient data.");
+ return line(title,home+": "+num(a)+" | "+away+": "+num(b)+" | Total: "+num(a+b));
+ }
+ const shotsH=val("sh"),shotsA=val("sa"),conH=val("sch"),conA=val("sca");
+ if([shotsH,shotsA,conH,conA].every(x=>x!==null)){
+ out+=projection("Expected shots",(shotsH+conA)/2,(shotsA+conH)/2);
+ }else out+=line("Expected shots","Insufficient data.");
+ out+=projection("Expected shots on target",val("soth"),val("sota"));
+ out+=projection("Expected corners",val("ch"),val("ca"));
+ out+=projection("Expected fouls",val("fh"),val("fa"));
+
+ const possH=val("ph"),possA=val("pa");
+ if(possH!==null&&possA!==null)
+ out+=line("Possession assessment",home+": "+possH+"% | "+away+": "+possA+"%");
+
+ out+=line("League table",
+ home+" position: "+safe(txt("posH"))+" | Points: "+safe(txt("ptsH"))+
+ "<br>Points gap above: "+safe(txt("aboveH"))+" | Below: "+safe(txt("belowH"))+
+ "<br>"+away+" position: "+safe(txt("posA"))+" | Points: "+safe(txt("ptsA"))+
+ "<br>Points gap above: "+safe(txt("aboveA"))+" | Below: "+safe(txt("belowA")));
+
+ const metrics=[
+ ["Goals",lh===null?null:lh+la],
+ ["Shots",shotsH===null||shotsA===null?null:shotsH+shotsA],
+ ["Shots on target",val("soth")===null||val("sota")===null?null:val("soth")+val("sota")],
+ ["Corners",val("ch")===null||val("ca")===null?null:val("ch")+val("ca")],
+ ["Fouls",val("fh")===null||val("fa")===null?null:val("fh")+val("fa")]
+ ];
+ let available=metrics.filter(x=>x[1]!==null);
+ if(available.length){
+ let best=available.reduce((a,b)=>b[1]>a[1]?b:a);
+ out+=line("Outstanding Variable – raw projected volume",
+ best[0]+": "+num(best[1])+
+ "<br><span class='small'>This identifies the largest raw projected total, not the strongest statistical edge. A proper standout assessment requires comparable baselines, opponent tendencies and confidence estimates.</span>");
+ }else{
+ out+=line("Outstanding Variable","Not selected: insufficient comparable projections.");
+ }
+
+ out+=line("Team motivation",home+": "+safe(txt("motH"))+"<br>"+away+": "+safe(txt("motA")));
+ out+=line("Tactical assessment",home+": "+safe(txt("tacH"))+"<br>"+away+": "+safe(txt("tacA")));
+ out+=line("Player psychology and availability",home+": "+safe(txt("psyH"))+"<br>"+away+": "+safe(txt("psyA")));
+ out+=line("Next-fixture priority and rotation",home+": "+safe(txt("nextH"))+"<br>"+away+": "+safe(txt("nextA")));
+ out+=line("Referee profile",safe(txt("referee")));
+ out+=line("Head-to-head",safe(txt("h2h")));
+ out+=line("Supporters and venue atmosphere",safe(txt("support")));
+ out+=line("Recent form",safe(txt("form")));
+ out+=line("Sources and data quality",safe(txt("sources"))+"<br>"+safe(txt("additional")));
+
+ out+=line("Important modelling limitations",
+ "Projections are model estimates, not verified future outcomes. The initial engine uses supplied averages and simple independent Poisson assumptions. It does not yet retrieve live statistics, calculate calibrated confidence intervals, or independently verify injuries, line-ups, referee records and league tables. Missing inputs are not fabricated.");
+
+ show("output",out);
+ document.getElementById("report").classList.remove("hidden");
+ document.getElementById("report").scrollIntoView({behavior:"smooth"});
+}
+function resetAnalysis(){
+ if(confirm("Clear all match information?")){
+ document.querySelectorAll("input,textarea").forEach(e=>e.value="");
+ document.getElementById("report").classList.add("hidden");
+ show("matchStatus","Awaiting match selection.");
+ }
+}
+</script>
+</body>
+</html>
